@@ -4,6 +4,13 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: "ITC Eras Std Bold";
+  src: url("/public/fonts/ITCErasStd-Bold.otf") format("opentype");
+  font-weight: bold;
+  font-style: normal;
+}
+
 @layer components {
   .hoverEffect {
     @apply duration-300 cursor-pointer;
@@ -11,6 +18,27 @@
   .headerSedenavLi {
     @apply hover:underline underline-offset-2 cursor-pointer text-gray-300 hover:text-white;
   }
+}
+
+@keyframes fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.8s ease-out forwards;
+}
+.animate-fade-up.delay-200 {
+  animation-delay: 0.2s;
+}
+.animate-fade-up.delay-400 {
+  animation-delay: 0.4s;
 }
 
 /* ============= NavLink active Start here ============== */

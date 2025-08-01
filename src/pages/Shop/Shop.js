@@ -1,17 +1,17 @@
-import React, { useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import Breadcrumbs from '../../components/pageProps/Breadcrumbs';
-import Pagination from '../../components/pageProps/shopPage/Pagination';
-import ProductBanner from '../../components/pageProps/shopPage/ProductBanner';
-import ShopSideNav from '../../components/pageProps/shopPage/ShopSideNav';
-import { getProducts } from '../../functions/product';
-import { imageNotFound } from '../../assets/images';
-import { setFilter } from '../../redux/orebiSlice';
-import { Helmet } from 'react-helmet-async';
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import Breadcrumbs from "../../components/pageProps/Breadcrumbs";
+import Pagination from "../../components/pageProps/shopPage/Pagination";
+import ProductBanner from "../../components/pageProps/shopPage/ProductBanner";
+import ShopSideNav from "../../components/pageProps/shopPage/ShopSideNav";
+import { getProducts } from "../../functions/product";
+import { imageNotFound } from "../../assets/images";
+import { setFilter } from "../../redux/orebiSlice";
+import { Helmet } from "react-helmet-async";
 
 const Shop = () => {
   const [itemsPerPage, setItemsPerPage] = useState(12);
-  const [sort, setSort] = useState('');
+  const [sort, setSort] = useState("");
   const [itemOffset, setItemOffset] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [totalProducts, setTotalProducts] = useState(1);
@@ -41,27 +41,50 @@ const Shop = () => {
       img.onerror = () => resolve({ url, success: false });
     });
   };
-
   const gettheProducts = async (page, sort, itemsPerPage, filters) => {
     setLoading(true);
     try {
       const res = await getProducts(page, sort, itemsPerPage, filters);
       const productData = res.data.products;
-      const baseUrl = 'https://api.cic-tn.store';
+      const baseUrl = "http://localhost:8000";
 
-      const formatUrl = (path) => `${baseUrl}${path.replace(/\\/g, '/')}`;
+      const formatUrl = (path) => `${baseUrl}${path.replace(/\\/g, "/")}`;
 
       const formattedProducts = await Promise.all(
         productData.map(async (product) => {
           const formattedProduct = { ...product };
-          const imageUrl = formatUrl(product.Image || '');
-          const videoUrl = formatUrl(product.video || '');
-          const pdfUrl = formatUrl(product.pdf || '');
 
-          // Preload image and update the URL based on its loading status
+          // Handle media array
+          if (Array.isArray(product.media)) {
+            formattedProduct.media = product.media.map((item) => ({
+              ...item,
+              src: formatUrl(item.src),
+            }));
+          } else {
+            formattedProduct.media = [];
+          }
+
+          // Extract first image and video from media if needed
+          const firstImage = formattedProduct.media.find(
+            (m) => m.type === "image"
+          );
+          const firstVideo = formattedProduct.media.find(
+            (m) => m.type === "video"
+          );
+
+          // Set fallback Image, video, and pdf URLs
+          const imageUrl = firstImage
+            ? firstImage.src
+            : formatUrl(product.Image || "");
+          const videoUrl = firstVideo
+            ? firstVideo.src
+            : formatUrl(product.video || "");
+          const pdfUrl = formatUrl(product.pdf || "");
+
+          // Preload image
           const { success } = await preloadImage(imageUrl);
           formattedProduct.Image = success ? imageUrl : imageNotFound;
-          formattedProduct.video = product.video ? videoUrl : null;
+          formattedProduct.video = firstVideo ? videoUrl : null;
           formattedProduct.pdf = product.pdf ? pdfUrl : null;
 
           return formattedProduct;
@@ -72,8 +95,7 @@ const Shop = () => {
       setTotalPages(res.data.totalPages);
       setTotalProducts(res.data.totalProducts);
     } catch (error) {
-      console.error('Failed to fetch products', error);
-      // Optionally, you can set an error state to display a message to the user
+      console.error("Failed to fetch products", error);
     } finally {
       setLoading(false);
     }

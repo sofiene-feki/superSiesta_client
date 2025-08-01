@@ -1,5 +1,5 @@
-import { createSlice } from '@reduxjs/toolkit';
-import { toast } from 'react-toastify';
+import { createSlice } from "@reduxjs/toolkit";
+import { toast } from "react-toastify";
 
 const initialState = {
   userInfo: null,
@@ -11,11 +11,11 @@ const initialState = {
     color: [],
     subCategory: [],
   },
-  viewMode: 'grid', // default view mode
+  viewMode: "grid", // default view mode
 };
 
 export const orebiSlice = createSlice({
-  name: 'orebi',
+  name: "orebi",
   initialState,
   reducers: {
     setUser: (state, action) => {
@@ -30,16 +30,41 @@ export const orebiSlice = createSlice({
       state.userInfo = null;
     },
     addToCart: (state, action) => {
-      const item = state.products.find(
-        (item) => item._id === action.payload._id
+      const newItem = action.payload;
+
+      const existingIndex = state.products.findIndex(
+        (item) => item._id === newItem._id
       );
-      if (item) {
-        item.quantity += action.payload.quantity;
+
+      if (existingIndex !== -1) {
+        // Update the item with new options and quantity
+        state.products[existingIndex] = {
+          ...state.products[existingIndex],
+          ...newItem,
+        };
       } else {
-        state.products.push(action.payload);
+        state.products.push(newItem);
       }
-      toast.success('Product added to cart');
+
+      toast.success(`${newItem.Title} a été ajouté au panier.`);
     },
+    updateCartItem: (state, action) => {
+      const { _id, updatedData } = action.payload;
+
+      const existingIndex = state.products.findIndex(
+        (item) => item._id === _id
+      );
+
+      if (existingIndex !== -1) {
+        state.products[existingIndex] = {
+          ...state.products[existingIndex],
+          ...updatedData,
+        };
+
+        toast.success(`${updatedData.Title} a été mis à jour dans le panier.`);
+      }
+    },
+
     increaseQuantity: (state, action) => {
       const item = state.products.find(
         (item) => item._id === action.payload._id
@@ -62,13 +87,13 @@ export const orebiSlice = createSlice({
       state.products = state.products.filter(
         (item) => item._id !== action.payload
       );
-      toast.error('Product removed from cart');
+      toast.error("Product removed from cart");
     },
     resetCart: (state) => {
       state.products = [];
     },
     toggleViewMode: (state) => {
-      state.viewMode = state.viewMode === 'grid' ? 'list' : 'grid';
+      state.viewMode = state.viewMode === "grid" ? "list" : "grid";
     },
     setViewMode: (state, action) => {
       state.viewMode = action.payload;
@@ -111,6 +136,7 @@ export const {
   toggleFilter,
   setFilter,
   removeFilter,
+  updateCartItem,
 } = orebiSlice.actions;
 
 export default orebiSlice.reducer;

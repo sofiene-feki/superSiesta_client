@@ -1,18 +1,74 @@
-import React, { useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import Breadcrumbs from '../../components/pageProps/Breadcrumbs';
-import { resetCart } from '../../redux/orebiSlice';
-import { emptyCart } from '../../assets/images/index';
-import ItemCard from './ItemCard';
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Link, useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import Breadcrumbs from "../../components/pageProps/Breadcrumbs";
+import { resetCart } from "../../redux/orebiSlice";
+import { emptyCart, imageNotFound } from "../../assets/images/index";
+import ItemCard from "./ItemCard";
+import { getProducts } from "../../functions/product";
+import {
+  ArrowUturnLeftIcon,
+  CreditCardIcon,
+} from "@heroicons/react/24/outline";
 
 const Cart = () => {
   const dispatch = useDispatch();
-  // const products = useSelector((state) => state.orebiReducer.products);
-  const [totalAmt, setTotalAmt] = useState('');
-  const [products, setProducts] = useState([]);
-  const [shippingCharge, setShippingCharge] = useState('');
+  const products = useSelector((state) => state.orebi.products);
+  const [totalAmt, setTotalAmt] = useState("");
+  // const [products, setProducts] = useState([]);
+  const [shippingCharge, setShippingCharge] = useState("");
+
+  const navigate = useNavigate();
+
+  // const preloadImage = (url) => {
+  //   return new Promise((resolve) => {
+  //     const img = new Image();
+  //     img.src = url;
+  //     img.onload = () => resolve({ url, success: true });
+  //     img.onerror = () => resolve({ url, success: false });
+  //   });
+  // };
+
+  // const gettheProducts = async () => {
+  //   //setLoading(true);
+  //   try {
+  //     const res = await getProducts();
+  //     const productData = res.data.products;
+  //     const baseUrl = "https://api.cic-tn.store";
+
+  //     const formatUrl = (path) => `${baseUrl}${path.replace(/\\/g, "/")}`;
+
+  //     const formattedProducts = await Promise.all(
+  //       productData.map(async (product) => {
+  //         const formattedProduct = { ...product };
+  //         const imageUrl = formatUrl(product.Image || "");
+  //         const videoUrl = formatUrl(product.video || "");
+  //         const pdfUrl = formatUrl(product.pdf || "");
+
+  //         // Preload image and update the URL based on its loading status
+  //         const { success } = await preloadImage(imageUrl);
+  //         formattedProduct.Image = success ? imageUrl : imageNotFound;
+  //         formattedProduct.video = product.video ? videoUrl : null;
+  //         formattedProduct.pdf = product.pdf ? pdfUrl : null;
+
+  //         return formattedProduct;
+  //       })
+  //     );
+
+  //     setProducts(formattedProducts);
+  //   } catch (error) {
+  //     console.error("Failed to fetch products", error);
+  //     // Optionally, you can set an error state to display a message to the user
+  //   } finally {
+  //     //setLoading(false);
+  //   }
+  // };
+
+  useEffect(() => {
+    console.log(products);
+  }, []);
+
   useEffect(() => {
     let price = 0;
 
@@ -36,10 +92,12 @@ const Cart = () => {
       <Breadcrumbs title="Cart" />
       {products.length > 0 ? (
         <div className="pb-20">
-          <div className="w-full h-20 bg-[#F5F7F7] text-primeColor hidden lgl:grid grid-cols-5 place-content-center px-6 text-lg font-titleFont font-semibold">
+          <div className="w-full h-20 bg-[#F5F7F7] text-primeColor hidden lgl:grid grid-cols-7 place-content-center px-6 text-lg font-titleFont font-semibold">
             <h2 className="col-span-2">Product</h2>
             <h2>Price</h2>
             <h2>Quantity</h2>
+            <h2>couleur</h2>
+            <h2>taille</h2>
             <h2>Sub Total</h2>
           </div>
           <div className="mt-5">
@@ -49,13 +107,24 @@ const Cart = () => {
               </div>
             ))}
           </div>
+          <div className="w-full flex flex-col-reverse md:flex-row items-center justify-between gap-4 my-6">
+            {/* Back to Shop */}
+            <button
+              onClick={() => navigate(-1)}
+              className="w-full md:w-auto flex items-center justify-center gap-2 px-6 py-3 border border-green-500 text-green-600 rounded-lg shadow hover:bg-green-50 transition duration-200"
+            >
+              <ArrowUturnLeftIcon className="h-5 w-5" />
+              <span className="text-sm font-medium">Continuer vos achats</span>
+            </button>
 
-          <button
-            onClick={() => dispatch(resetCart())}
-            className="py-2 px-10 bg-red-500 text-white font-semibold uppercase mb-4 hover:bg-red-700 duration-300"
-          >
-            Reset cart
-          </button>
+            {/* Proceed to Checkout */}
+            <Link to="/paymentgateway" className="w-full md:w-auto">
+              <button className="w-full md:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-green-500 text-white rounded-lg shadow hover:bg-green-600 transition duration-200">
+                <CreditCardIcon className="h-5 w-5" />
+                <span className="text-lg font-bold">Passer à la caisse</span>
+              </button>
+            </Link>
+          </div>
 
           <div className="flex flex-col mdl:flex-row justify-between border py-4 px-4 items-center gap-2 mdl:gap-0">
             <div className="flex items-center gap-4">
@@ -70,7 +139,7 @@ const Cart = () => {
             </div>
             <p className="text-lg font-semibold">Update Cart</p>
           </div>
-          <div className="max-w-7xl gap-4 flex justify-end mt-4">
+          <div className=" gap-4 flex justify-end mt-4">
             <div className="w-96 flex flex-col gap-4">
               <h1 className="text-2xl font-semibold text-right">Cart totals</h1>
               <div>
@@ -92,13 +161,6 @@ const Cart = () => {
                     ${totalAmt + shippingCharge}
                   </span>
                 </p>
-              </div>
-              <div className="flex justify-end">
-                <Link to="/paymentgateway">
-                  <button className="w-52 h-10 bg-primeColor text-white hover:bg-black duration-300">
-                    Proceed to Checkout
-                  </button>
-                </Link>
               </div>
             </div>
           </div>

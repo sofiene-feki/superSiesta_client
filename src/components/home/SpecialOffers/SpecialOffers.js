@@ -1,16 +1,16 @@
-import React, { useEffect, useState } from 'react';
-import Heading from '../Products/Heading';
-import Product from '../Products/Product';
-import { paginationItems } from '../../../constants';
-import { useParams } from 'react-router-dom';
-import { useSelector } from 'react-redux';
-import { useDispatch } from 'react-redux';
-import { toggleBrand, toggleColor } from '../../../redux/orebiSlice';
-import { getProductsByCategory } from '../../../functions/product';
-import Pagination from '../../pageProps/shopPage/Pagination';
-import ProductBanner from '../../pageProps/shopPage/ProductBanner';
-import { ExclamationTriangleIcon } from '@heroicons/react/24/outline';
-import { imageNotFound } from '../../../assets/images';
+import React, { useEffect, useState } from "react";
+import Heading from "../Products/Heading";
+import Product from "../Products/Product";
+import { paginationItems } from "../../../constants";
+import { useParams } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
+import { toggleBrand, toggleColor } from "../../../redux/orebiSlice";
+import { getProductsByCategory } from "../../../functions/product";
+import Pagination from "../../pageProps/shopPage/Pagination";
+import ProductBanner from "../../pageProps/shopPage/ProductBanner";
+import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
+import { imageNotFound } from "../../../assets/images";
 
 const preloadImage = (url) => {
   return new Promise((resolve) => {
@@ -27,7 +27,7 @@ const CategoryPage = () => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [itemsPerPage, setItemsPerPage] = useState(12);
-  const [sort, setSort] = useState('');
+  const [sort, setSort] = useState("");
   const [itemOffset, setItemOffset] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [totalProducts, setTotalProducts] = useState(1);
@@ -59,15 +59,15 @@ const CategoryPage = () => {
       );
       const productData = res.data.products;
 
-      const baseUrl = 'https://api.cic-tn.store';
-      const formatUrl = (path) => `${baseUrl}${path.replace(/\\/g, '/')}`;
+      const baseUrl = "https://api.cic-tn.store";
+      const formatUrl = (path) => `${baseUrl}${path.replace(/\\/g, "/")}`;
 
       const formattedProducts = await Promise.all(
         productData.map(async (product) => {
           const formattedProduct = { ...product };
-          const imageUrl = formatUrl(product.Image || '');
-          const videoUrl = formatUrl(product.video || '');
-          const pdfUrl = formatUrl(product.pdf || '');
+          const imageUrl = formatUrl(product.Image || "");
+          const videoUrl = formatUrl(product.video || "");
+          const pdfUrl = formatUrl(product.pdf || "");
 
           // Preload image and update the URL based on its loading status
           const { success } = await preloadImage(imageUrl);
@@ -82,9 +82,9 @@ const CategoryPage = () => {
       setProducts(formattedProducts);
       setTotalPages(res.data.totalPages);
       setTotalProducts(res.data.totalProducts);
-      console.log('Product data loaded:', productData);
+      console.log("Product data loaded:", productData);
     } catch (err) {
-      console.error('Error fetching products:', err);
+      console.error("Error fetching products:", err);
       setProducts([]);
     } finally {
       setLoading(false);
@@ -92,7 +92,7 @@ const CategoryPage = () => {
   };
 
   useEffect(() => {
-    console.log(products, '=============>');
+    console.log(products, "=============>");
     const page = Math.floor(itemOffset / itemsPerPage) + 1;
     fetchProductsByCategory(category, page, sort, itemsPerPage, filters);
   }, [category, itemOffset, sort, itemsPerPage, filters]);
@@ -110,7 +110,11 @@ const CategoryPage = () => {
       />
 
       <div className="mt-10">
-        {products && products.length > 0 ? (
+        {loading ? (
+          <div className="text-center text-gray-500 py-4 text-sm">
+            Chargement...
+          </div>
+        ) : products && products.length > 0 ? (
           <Pagination
             itemsPerPage={itemsPerPage}
             products={products}
@@ -121,10 +125,10 @@ const CategoryPage = () => {
             loading={loading}
           />
         ) : (
-          <h2 className="flex text-xl pt-4 font-semibold text-gray-700">
+          <h2 className="flex items-center text-xl pt-4 font-semibold text-gray-700">
             <ExclamationTriangleIcon className="h-6 w-6 mx-1 text-yellow-400" />
             Aucun produit trouvé dans la catégorie "{category}" avec les filtres
-            appliqués
+            appliqués.
           </h2>
         )}
       </div>

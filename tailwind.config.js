@@ -19,6 +19,8 @@ module.exports = {
       fontFamily: {
         bodyFont: ["DM Sans", "sans-serif"],
         titleFont: ["Poppins", "sans-serif"],
+        luckiest: ["Luckiest Guy"],
+        eras: ['"ITC Eras Std Bold"', "sans-serif"],
       },
       colors: {
         primeColor: "#262626",

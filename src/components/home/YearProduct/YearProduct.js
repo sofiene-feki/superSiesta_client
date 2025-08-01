@@ -1,21 +1,21 @@
-import React, { useState, useEffect } from 'react';
-import { imageNotFound } from '../../../assets/images';
-import ShopNow from '../../designLayouts/buttons/ShopNow';
-import Image from '../../designLayouts/Image';
-import { Listbox } from '@headlessui/react';
-import { CheckIcon, ChevronUpDownIcon } from '@heroicons/react/20/solid';
+import React, { useState, useEffect } from "react";
+import { imageNotFound } from "../../../assets/images";
+import ShopNow from "../../designLayouts/buttons/ShopNow";
+import Image from "../../designLayouts/Image";
+import { Listbox } from "@headlessui/react";
+import { CheckIcon, ChevronUpDownIcon } from "@heroicons/react/20/solid";
 import {
   getProductTitlesByCategories,
   getProductByTitle,
   saveProductOfTheYear,
   getProductOfTheYear,
-} from '../../../functions/product';
-import { useSelector } from 'react-redux';
-import { Link } from 'react-router-dom';
-import { eco } from '../../../assets/images';
+} from "../../../functions/product";
+import { useSelector } from "react-redux";
+import { Link } from "react-router-dom";
+import { eco } from "../../../assets/images";
 
 const YearProduct = () => {
-  const [selectedProduct, setSelectedProduct] = useState('');
+  const [selectedProduct, setSelectedProduct] = useState("");
   const [products, setProducts] = useState([]);
   const [productData, setProductData] = useState(null);
   const [timeLeft, setTimeLeft] = useState(calculateTimeLeft());
@@ -34,7 +34,7 @@ const YearProduct = () => {
           setSelectedProduct(response.data[0]);
         }
       } catch (error) {
-        console.error('Failed to fetch product titles', error);
+        console.error("Failed to fetch product titles", error);
       }
     };
 
@@ -47,16 +47,20 @@ const YearProduct = () => {
         try {
           const response = await getProductByTitle(selectedProduct);
           const product = response.data;
-          const baseURL = 'https://api.cic-tn.store';
+          const baseURL = "http://localhost:8000";
 
-          const formatUrl = (path) => `${baseURL}${path.replace(/\\/g, '/')}`;
+          const formatUrl = (path) => `${baseURL}${path.replace(/\\/g, "/")}`;
 
-          if (product.Image) {
-            product.Image = formatUrl(product.Image);
+          if (Array.isArray(product.media)) {
+            product.media = product.media.map((item) => ({
+              ...item,
+              src: formatUrl(item.src),
+            }));
           }
+
           setProductData(product);
         } catch (error) {
-          console.error('Failed to fetch product data', error);
+          console.error("Failed to fetch product data", error);
         }
       }
     };
@@ -77,13 +81,13 @@ const YearProduct = () => {
     try {
       await saveProductOfTheYear(product);
     } catch (error) {
-      console.error('Failed to save product of the year', error);
+      console.error("Failed to save product of the year", error);
     }
   };
 
   function calculateTimeLeft() {
     const now = Date.now();
-    const endTime = new Date('2024-09-30T00:00:00').getTime();
+    const endTime = new Date("2025-09-30T00:00:00").getTime();
     const difference = endTime - now;
 
     let timeLeft = {};
@@ -100,7 +104,7 @@ const YearProduct = () => {
   }
 
   return (
-    <div className="w-full h-auto mb-20 bg-gray-100  relative font-titleFont shadow-lg overflow-visible group cursor-pointer rounded-lg flex flex-col md:flex-row">
+    <div className="w-full h-auto mb-20 bg-gray-100  relative font-titleFont shadow-lg overflow-visible group cursor-pointer  rounded-lg overflow-hidden flex flex-col md:flex-row">
       <div className="flex absolute  z-10 md:top-4 right-4 bg-black text-white p-1.5 md:p-2 rounded-lg ">
         <span className="block font-bold text-xs md:text-base mr-1">
           Offre se termine dans :
@@ -111,18 +115,21 @@ const YearProduct = () => {
         <div
           className="absolute  right-[-30px] md:right-[-40px] top-1/2 transform -translate-y-1/2 flex items-center justify-center h-14 w-14 md:h-16 md:w-16 bg-white text-red-500 font-bold text-xl border-[3px] border-yellow-500 drop-shadow-xl rounded-full transition-transform duration-500 "
           style={{
-            boxShadow: '0 0 20px rgba(255, 223, 0, 0.8)',
+            boxShadow: "0 0 20px rgba(255, 223, 0, 0.8)",
           }}
         >
-          {productData && productData.Price}{' '}
+          {productData && productData.Price}{" "}
           <span className="absolute top-2 right-1 mb-1 text-xs">TND</span>
         </div>
       </div>
 
-      <div className="relative w-full  md:w-1/2 flex items-center justify-center bg-white">
+      <div className="relative w-full  rounded-lg overflow-hidden md:w-1/2 flex items-center justify-center bg-white">
         <Image
-          className=" w-auto h-auto max-h-[400px]  object-cover"
-          imgSrc={productData ? productData.Image : imageNotFound}
+          className="w-auto h-auto max-h-[400px] object-cover"
+          imgSrc={
+            productData?.media?.find((item) => item.type === "image")?.src ||
+            imageNotFound
+          }
         />
       </div>
       <div className="relative w-full md:w-1/2 h-auto p-6 md:p-10 flex flex-col items-start gap-2 justify-center">
@@ -140,14 +147,14 @@ const YearProduct = () => {
           <p className="text-base md:text-lg mb-2 font-normal text-gray-700 max-w-[600px]">
             {productData
               ? productData.Description
-              : 'Select a product to view its details.'}
+              : "Select a product to view its details."}
           </p>
         </div>
 
         <Link to={`product/${productData && productData.slug}`}>
           <button className="bg-primeColor text-white text-lg font-bodyFont w-[185px] h-[50px] hover:bg-black duration-300 font-bold">
             Acheter
-          </button>{' '}
+          </button>{" "}
         </Link>
         {user && (
           <div className="mt-4 w-full md:w-2/3 relative">
@@ -155,7 +162,7 @@ const YearProduct = () => {
               <Listbox.Button className="relative w-full cursor-default rounded-md bg-white py-1.5 pl-3 pr-10 text-left text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:text-sm sm:leading-6">
                 <span className="flex items-center">
                   <span className="ml-3 block truncate">
-                    {selectedProduct || 'Select a product'}
+                    {selectedProduct || "Select a product"}
                   </span>
                 </span>
                 <span className="pointer-events-none absolute inset-y-0 right-0 ml-3 flex items-center pr-2">
@@ -172,7 +179,7 @@ const YearProduct = () => {
                     value={product}
                     className={({ active }) =>
                       `cursor-pointer select-none relative py-2 pl-10 pr-4 ${
-                        active ? 'bg-indigo-600 text-white' : 'text-gray-900'
+                        active ? "bg-indigo-600 text-white" : "text-gray-900"
                       }`
                     }
                   >
@@ -180,7 +187,7 @@ const YearProduct = () => {
                       <>
                         <span
                           className={`block truncate ${
-                            selected ? 'font-medium' : 'font-normal'
+                            selected ? "font-medium" : "font-normal"
                           }`}
                         >
                           {product}

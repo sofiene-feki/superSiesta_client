@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from 'react';
-import Slider from 'react-slick';
-import Heading from '../Products/Heading';
-import Product from '../Products/Product';
-import SampleNextArrow from './SampleNextArrow';
-import SamplePrevArrow from './SamplePrevArrow';
-import { getNewArrivals } from '../../../functions/product';
-import { imageNotFound } from '../../../assets/images';
+import React, { useEffect, useState } from "react";
+import Slider from "react-slick";
+import Heading from "../Products/Heading";
+import Product from "../Products/Product";
+import SampleNextArrow from "./SampleNextArrow";
+import SamplePrevArrow from "./SamplePrevArrow";
+import { getNewArrivals } from "../../../functions/product";
+import { imageNotFound } from "../../../assets/images";
 
 const NewArrivals = () => {
   const [products, setProducts] = useState([{}, {}, {}, {}, {}, {}]);
@@ -26,20 +26,42 @@ const NewArrivals = () => {
     try {
       const res = await getNewArrivals(limit);
       const productData = res.data.products;
-      const baseUrl = 'https://api.cic-tn.store';
+      const baseUrl = "http://localhost:8000";
 
-      const formatUrl = (path) => `${baseUrl}${path.replace(/\\/g, '/')}`;
+      const formatUrl = (path) => `${baseUrl}${path.replace(/\\/g, "/")}`;
 
       const formattedProducts = await Promise.all(
         productData.map(async (product) => {
           const formattedProduct = { ...product };
-          const imageUrl = formatUrl(product.Image || '');
-          const videoUrl = formatUrl(product.video || '');
-          const pdfUrl = formatUrl(product.pdf || '');
 
-          // Preload image and update the URL based on its loading status
-          const { success } = await preloadImage(imageUrl);
-          formattedProduct.Image = success ? imageUrl : imageNotFound;
+          // Format single fields
+          const videoUrl = formatUrl(product.video || "");
+          const pdfUrl = formatUrl(product.pdf || "");
+
+          // Format full media array
+          let formattedMediaArray = [];
+          if (Array.isArray(product.media)) {
+            formattedMediaArray = product.media.map((item) => ({
+              ...item,
+              src: formatUrl(item.src),
+            }));
+          }
+
+          // Find first image-type media
+          const imageItem = formattedMediaArray.find(
+            (item) => item.type === "image"
+          );
+          let mediaImage = imageNotFound;
+
+          if (imageItem?.src) {
+            const { success } = await preloadImage(imageItem.src);
+            if (success) {
+              mediaImage = imageItem.src;
+            }
+          }
+
+          formattedProduct.media = formattedMediaArray;
+          formattedProduct.imgSrc = mediaImage;
           formattedProduct.video = product.video ? videoUrl : null;
           formattedProduct.pdf = product.pdf ? pdfUrl : null;
 
@@ -49,16 +71,11 @@ const NewArrivals = () => {
 
       setProducts(formattedProducts);
     } catch (err) {
-      console.error('Failed to fetch new arrivals:', err);
-      // Optionally, you can set an error state to display a message to the user
+      console.error("Failed to fetch new arrivals:", err);
     } finally {
       setLoading(false);
     }
   };
-
-  useEffect(() => {
-    handleNewArrivals();
-  }, []);
 
   const settings = {
     infinite: true,
@@ -94,6 +111,14 @@ const NewArrivals = () => {
       },
     ],
   };
+
+  useEffect(() => {
+    handleNewArrivals();
+    console.log(
+      products,
+      "-----------------> products in NewArrivals component"
+    );
+  }, []);
   return (
     <div className="w-full">
       <Heading heading="Dernières Nouveautés" />
@@ -105,15 +130,19 @@ const NewArrivals = () => {
                 _id={item._id}
                 img={item.Image}
                 productName={item.Title}
-                price={item.price}
+                price={item.Price}
                 color={item.color}
-                badge={item.badge}
+                //  badge={true}
                 des={item.Description}
                 pdf={item.pdf}
                 ficheTech={item.ficheTech}
                 video={item.video}
                 slug={item.slug}
                 loading={loading}
+                media={item.media}
+                sold={item.sold}
+                sizes={item.sizes}
+                colors={item.colors}
               />
             </div>
           </div>

@@ -1,20 +1,29 @@
-import React, { useState, useEffect } from 'react';
-import Slider from 'react-slick';
-import 'slick-carousel/slick/slick.css';
-import 'slick-carousel/slick/slick-theme.css';
-import 'tailwindcss/tailwind.css';
+import React, { useState, useEffect, Suspense, useRef } from "react";
+import Slider from "react-slick";
+import "slick-carousel/slick/slick.css";
+import "slick-carousel/slick/slick-theme.css";
+import "tailwindcss/tailwind.css";
 import {
   CameraIcon,
   DocumentCheckIcon,
   NoSymbolIcon,
+  ShieldCheckIcon,
   TrashIcon,
-} from '@heroicons/react/24/outline';
+} from "@heroicons/react/24/outline";
 import {
   createSliderImage,
   getSliderImages,
   removeSliderImage,
-} from '../../functions/slider';
-import { useSelector } from 'react-redux';
+} from "../../functions/slider";
+import { useSelector } from "react-redux";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { OrbitControls, useGLTF } from "@react-three/drei";
+import {
+  Iso14001,
+  Iso45001,
+  Iso9001,
+  logo_supersiesta,
+} from "../../assets/images";
 
 const CustomSlide = ({ image, openModal, user }) => (
   <div className="relative z-99">
@@ -49,14 +58,14 @@ const Modal = ({
   useEffect(() => {
     // Block scrolling when the modal is open
     if (isOpen) {
-      document.body.style.overflow = 'hidden';
+      document.body.style.overflow = "hidden";
     } else {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = "unset";
     }
 
     return () => {
       // Ensure scrolling is reset when the component is unmounted
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = "unset";
     };
   }, [isOpen]);
 
@@ -152,14 +161,14 @@ const Banner = () => {
         const formattedImages = response.data.map((image) => {
           const imageUrl = `https://api.cic-tn.store${image.image.replace(
             /\\/g,
-            '/'
+            "/"
           )}`;
-          console.log('Formatted Image URL:', imageUrl); // Log to verify URL
+          console.log("Formatted Image URL:", imageUrl); // Log to verify URL
           return { ...image, image: imageUrl };
         });
         setImages(formattedImages);
       } catch (error) {
-        console.error('Error fetching slider images:', error);
+        console.error("Error fetching slider images:", error);
       }
     };
     fetchSliderImages();
@@ -171,7 +180,7 @@ const Banner = () => {
       setPendingImages(pendingImages.filter((image) => image._id !== id));
       setImages(images.filter((image) => image._id !== id));
     } catch (error) {
-      console.error('Error deleting image:', error);
+      console.error("Error deleting image:", error);
     }
   };
 
@@ -179,13 +188,13 @@ const Banner = () => {
     const file = event.target.files[0];
     if (file) {
       const formData = new FormData();
-      formData.append('sliderImage', file);
+      formData.append("sliderImage", file);
 
       try {
         const response = await createSliderImage(formData);
         setPendingImages([...pendingImages, response.data]);
       } catch (error) {
-        console.error('Error adding image:', error);
+        console.error("Error adding image:", error);
       }
     }
   };
@@ -202,8 +211,8 @@ const Banner = () => {
     slidesToScroll: 1,
     adaptiveHeight: true,
     fade: true,
-    lazyLoad: 'ondemand',
-    customHeight: '36rem', // Height for mobile screens
+    lazyLoad: "ondemand",
+    customHeight: "36rem", // Height for mobile screens
 
     responsive: [
       {
@@ -212,36 +221,119 @@ const Banner = () => {
           dots: true,
           adaptiveHeight: true,
           arrows: false,
-          customHeight: '36rem', // Height for mobile screens
+          customHeight: "36rem", // Height for mobile screens
         },
       },
     ],
   };
 
+  function MatelasModel(props) {
+    const { scene } = useGLTF("/matelaTendresse.glb");
+    const ref = useRef();
+
+    // Add rotation animation
+    useFrame(() => {
+      if (ref.current) {
+        ref.current.rotation.y += 0.003; // slow rotation
+      }
+    });
+
+    useEffect(() => {
+      // Set initial camera position if needed
+      if (props.camera) {
+        props.camera.position.set(0, 2, 4);
+        props.camera.lookAt(0, 0, 0);
+      }
+    }, [props.camera]);
+
+    return <primitive ref={ref} object={scene} scale={1.5} {...props} />;
+  }
+
   return (
-    <div className="w-full flex justify-center md:px-4">
-      <div className="w-full  max-w-screen-2xl z-1 mx-6 shadow-testShadow rounded-lg">
-        <Slider {...settings}>
-          {images.map((slide, index) => (
-            <CustomSlide
-              key={index}
-              image={slide.image}
-              openModal={openModal}
-              user={user}
-            />
-          ))}
-        </Slider>
+    <div className="flex flex-col-reverse md:flex-row  justify-between mx-1  md:mx-6 shadow-testShadow rounded-lg bg-white">
+      {/* Left Text */}
+      <div className="w-full md:w-1/2 text-gray-800 mt-0 md:mt-6 ml-2 md:ml-12 space-y-0 md:space-y-2  mb-4 md:mb-8">
+        <div className="text-left space-y-0 md:space-y-2">
+          <h2
+            className="text-3xl md:text-7xl font-eras bg-gradient-to-r from-[#27297c] to-[#27297c] 
+                 text-transparent bg-clip-text drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)] 
+                 animate-fade-up duration-[1200ms] ease-out"
+          >
+            Super Siesta
+          </h2>
+          <h2
+            className="text-3xl md:text-7xl font-eras bg-gradient-to-r from-[#27297c] to-[#27297c] 
+                 text-transparent bg-clip-text drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)] 
+                 animate-fade-up duration-[1200ms] ease-out delay-[300ms]"
+          >
+            Sommeil plaisir,
+          </h2>
+          <h2
+            className="text-3xl md:text-7xl font-eras  bg-gradient-to-r from-[#27297c] to-[#27297c] 
+                 text-transparent bg-clip-text drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)] 
+                 animate-fade-up duration-[1200ms] ease-out delay-[600ms]"
+          >
+            Sommeil Hygiène
+          </h2>
+        </div>
+        <div className="flex items-center flex-wrap gap-4 text-base text-gray-800 leading-relaxed py-4">
+          {/* Garantie Badge */}
+          <span
+            className="inline-block px-2 py-2 text-white font-semibold"
+            style={{
+              transform: "skewX(-10deg)",
+              backgroundColor: "#d1dc26",
+            }}
+          >
+            <span style={{ transform: "skewX(10deg)", display: "flex" }}>
+              <ShieldCheckIcon className="w-6 h-6 " />
+              Garantie 10 ans
+            </span>
+          </span>
+
+          {/* ISO Logos with Labels */}
+          <div className="flex gap-2">
+            <div className="flex flex-col items-center text-[10px] text-gray-600">
+              <img className="w-8 h-auto" src={Iso14001} alt="ISO 14001" />
+              <span>ISO 14001</span>
+            </div>
+            <div className="flex flex-col items-center text-[10px] text-gray-600">
+              <img className="w-8 h-auto" src={Iso45001} alt="ISO 45001" />
+              <span>ISO 45001</span>
+            </div>
+            <div className="flex flex-col items-center text-[10px] text-gray-600">
+              <img className="w-8 h-auto" src={Iso9001} alt="ISO 9001" />
+              <span>ISO 9001</span>
+            </div>
+          </div>
+        </div>
+
+        <button className="mt-6 px-6 py-3 bg-[#87a736] hover:bg-[#6c8a2a] text-white font-semibold rounded-md shadow-xl transition">
+          Explorer les Matelas
+        </button>
       </div>
-      <Modal
-        isOpen={modalOpen}
-        onClose={closeModal}
-        images={pendingImages}
-        onImageChange={handleImageChange}
-        onImageDelete={handleImageDelete}
-        onImageAdd={handleImageAdd}
-        onSave={handleSave}
-        user={user}
-      />
+
+      {/* Right: Logo + 3D Model */}
+      <div className="w-full md:w-1/2 flex flex-col space-y-4 items-center">
+        {/* Logo */}
+        <img
+          src={logo_supersiesta}
+          alt="Super Siesta Logo"
+          className="w-64 md:w-80 mt-2"
+        />
+
+        {/* 3D Model Canvas */}
+        <div className="w-[300px] md:w-[500px] h-[200px] md:4-[300px] ">
+          <Canvas camera={{ position: [4, 1.5, 0], fov: 30 }}>
+            <ambientLight intensity={2} />
+            <directionalLight position={[10, 10, 5]} intensity={1} />
+            <Suspense fallback={null}>
+              <MatelasModel />
+            </Suspense>
+            <OrbitControls enableZoom />
+          </Canvas>
+        </div>
+      </div>
     </div>
   );
 };

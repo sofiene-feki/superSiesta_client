@@ -1,28 +1,28 @@
-import React, { useEffect, useState } from 'react';
-import { HiOutlineChevronRight } from 'react-icons/hi';
-import { useLocation } from 'react-router-dom';
+import React, { useEffect, useState } from "react";
+import { HiOutlineChevronRight } from "react-icons/hi";
+import { useLocation } from "react-router-dom";
 
 const Breadcrumbs = ({ prevLocation, title }) => {
   const location = useLocation();
-  const [locationPath, setLocationPath] = useState('');
+  const [locationPath, setLocationPath] = useState("");
   useEffect(() => {
-    setLocationPath(location.pathname.split('/')[1]);
+    setLocationPath(location.pathname.split("/")[1]);
   }, [location]);
 
   return (
     <div className="w-full pt-4 xl:pt-8 pb-3 flex flex-col gap-3">
-      <h1 className="text-4xl text-primeColor font-titleFont font-bold">
+      <h1 className="text-2xl md:text-4xl text-primeColor font-titleFont font-bold">
         {title}
       </h1>
       <p className="text-sm font-normal text-lightText capitalize flex items-center">
-        <span> {prevLocation === '' ? 'Home' : prevLocation}</span>
+        <span> {prevLocation === "" ? "Home" : locationPath}</span>
+        <HiOutlineChevronRight />
 
-        <span className="px-1">
-          <HiOutlineChevronRight />
-        </span>
         <span className="capitalize font-semibold text-primeColor">
           {locationPath}
         </span>
+
+        <span className="px-1"></span>
       </p>
     </div>
   );

@@ -1,11 +1,11 @@
-import axios from 'axios';
+import axios from "axios";
 
-const API_BASE_URL = 'https://cic-server-ygl9.onrender.com/api';
+const API_BASE_URL = "http://localhost:8000/api";
 
 export const productCreate = async (formData) => {
   const config = {
     headers: {
-      'Content-Type': 'multipart/form-data',
+      "Content-Type": "multipart/form-data",
     },
   };
   return await axios.post(`${API_BASE_URL}/product/create`, formData, config);
@@ -73,6 +73,10 @@ export const saveProductOfTheYear = (productTitle) => {
   return axios.post(`${API_BASE_URL}/products/saveProductOfTheYear`, {
     title: productTitle,
   });
+};
+
+export const getProductTitlesWithDetails = async () => {
+  return await axios.get(`${API_BASE_URL}/products/productOrder`);
 };
 
 export const getProductOfTheYear = async () => {

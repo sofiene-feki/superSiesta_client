@@ -1,5 +1,5 @@
-import React, { Fragment, useState } from 'react';
-import { Dialog, Transition } from '@headlessui/react';
+import React, { Fragment, useState } from "react";
+import { Dialog, Transition } from "@headlessui/react";
 
 const SideNavModal = ({ isOpen, setIsOpen, title, message, handleSubmit }) => {
   function closeModal() {
@@ -8,7 +8,7 @@ const SideNavModal = ({ isOpen, setIsOpen, title, message, handleSubmit }) => {
   return (
     <>
       <Transition appear show={isOpen} as={Fragment}>
-        <Dialog as="div" className="relative  z-1000" onClose={closeModal}>
+        <Dialog as="div" className="relative  z-30" onClose={closeModal}>
           <Transition.Child
             as={Fragment}
             enter="ease-out duration-300"

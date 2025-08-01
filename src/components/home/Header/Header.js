@@ -1,12 +1,12 @@
-import React, { useEffect, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
-import { MdClose } from 'react-icons/md';
-import { HiMenuAlt2 } from 'react-icons/hi';
-import { motion } from 'framer-motion';
-import { logo, logoLight } from '../../../assets/images';
-import Image from '../../designLayouts/Image';
-import { navBarList } from '../../../constants';
-import Flex from '../../designLayouts/Flex';
+import React, { useEffect, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { MdClose } from "react-icons/md";
+import { HiMenuAlt2 } from "react-icons/hi";
+import { motion } from "framer-motion";
+import { logo, logo_supersiesta, logoLight } from "../../../assets/images";
+import Image from "../../designLayouts/Image";
+import { navBarList } from "../../../constants";
+import Flex from "../../designLayouts/Flex";
 
 const Header = () => {
   const [showMenu, setShowMenu] = useState(true);
@@ -23,7 +23,7 @@ const Header = () => {
       }
     };
     ResponsiveMenu();
-    window.addEventListener('resize', ResponsiveMenu);
+    window.addEventListener("resize", ResponsiveMenu);
   }, []);
 
   return (
@@ -32,7 +32,10 @@ const Header = () => {
         <Flex className="flex items-center justify-between h-full">
           <Link to="/">
             <div>
-              <Image className="w-24 md:w-32 object-cover" imgSrc={logo} />
+              <Image
+                className="w-24 md:w-32 object-cover"
+                imgSrc={logo_supersiesta}
+              />
             </div>
           </Link>
           <div>
@@ -47,9 +50,9 @@ const Header = () => {
                   {navBarList.map(({ _id, title, link }) => (
                     <NavLink
                       key={_id}
-                      className="flex font-normal hover:font-bold w-22 h-6 justify-center items-center px-6 text-base text-[#767676] hover:underline underline-offset-[4px] decoration-[1px] hover:text-[#262626] md:border-r-[2px] border-r-gray-300 hoverEffect last:border-r-0"
+                      className="flex font-normal hover:font-bold w-22 h-6 justify-center items-center px-6 text-base text-[#767676] hover:underline underline-offset-[4px] decoration-[1px] hover:text-[#87a736] md:border-r-[2px] border-r-gray-300 hoverEffect last:border-r-0"
                       to={link}
-                      state={{ data: location.pathname.split('/')[1] }}
+                      state={{ data: location.pathname.split("/")[1] }}
                     >
                       <li>{title}</li>
                     </NavLink>
@@ -79,7 +82,7 @@ const Header = () => {
                         >
                           <NavLink
                             to={item.link}
-                            state={{ data: location.pathname.split('/')[1] }}
+                            state={{ data: location.pathname.split("/")[1] }}
                             onClick={() => setSidenav(false)}
                           >
                             {item.title}
@@ -92,8 +95,8 @@ const Header = () => {
                         onClick={() => setCategory(!category)}
                         className="flex justify-between text-base cursor-pointer items-center font-titleFont mb-2"
                       >
-                        Nos Categories{' '}
-                        <span className="text-lg">{category ? '-' : '+'}</span>
+                        Nos Categories{" "}
+                        <span className="text-lg">{category ? "-" : "+"}</span>
                       </h1>
                       {category && (
                         <motion.ul

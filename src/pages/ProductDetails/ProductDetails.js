@@ -1,23 +1,25 @@
-import React, { useEffect, useState } from 'react';
-import ProductForm from '../../components/forms/productForm/index';
-import { useLocation, useParams } from 'react-router-dom';
-import { getProduct } from '../../functions/product';
-import { Helmet } from 'react-helmet-async';
+import React, { useEffect, useState } from "react";
+import ProductForm from "../../components/forms/productForm/index";
+import { useLocation, useParams } from "react-router-dom";
+import { getProduct } from "../../functions/product";
+import { Helmet } from "react-helmet-async";
 
 const initialState = {
-  Title: '',
-  Description: '',
+  Title: "",
+  Description: "",
   Price: 0,
-  Image: '',
+  Image: "",
   Quantity: 0,
   sold: 0,
-  color: '',
-  Brand: '',
-  Category: '',
-  subCategory: '',
-  ficheTech: [{ label: '', value: '' }],
-  pdf: '',
-  video: '',
+  Brand: "",
+  Category: "",
+  subCategory: "",
+  ficheTech: [{ label: "", value: "" }],
+  pdf: "",
+  video: "",
+  colors: [],
+  sizes: [],
+  media: [], // <-- new array for images/videos
 };
 
 const ProductUpdate = () => {
@@ -30,10 +32,11 @@ const ProductUpdate = () => {
   const gettheProduct = () => {
     getProduct(slug).then((res) => {
       const productData = res.data;
-      const baseUrl = 'https://api.cic-tn.store';
+      const baseUrl = "http://localhost:8000";
 
-      const formatUrl = (path) => `${baseUrl}${path.replace(/\\/g, '/')}`;
+      const formatUrl = (path) => `${baseUrl}${path.replace(/\\/g, "/")}`;
 
+      // Fix single media URLs
       if (productData.Image) {
         productData.Image = formatUrl(productData.Image);
       }
@@ -44,10 +47,19 @@ const ProductUpdate = () => {
         productData.pdf = formatUrl(productData.pdf);
       }
 
+      // Fix all URLs inside media array
+      if (productData.media && Array.isArray(productData.media)) {
+        productData.media = productData.media.map((item) => ({
+          ...item,
+          src: formatUrl(item.src),
+        }));
+      }
+
       setProduct(productData);
-      console.log(productData, 'Product data loaded');
+      console.log(productData, "Product data loaded");
     });
   };
+
   useEffect(() => {
     gettheProduct();
   }, [slug]);

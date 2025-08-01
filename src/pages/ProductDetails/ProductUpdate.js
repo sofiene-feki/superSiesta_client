@@ -1,23 +1,26 @@
-import React, { useEffect, useState } from 'react';
-import ProductForm from '../../components/forms/productForm';
-import { useParams, useLocation } from 'react-router-dom';
-import { getProduct, updateProduct } from '../../functions/product';
-import { toast } from 'react-toastify';
+import React, { useEffect, useState } from "react";
+import ProductForm from "../../components/forms/productForm";
+import { useParams, useLocation } from "react-router-dom";
+import { getProduct, updateProduct } from "../../functions/product";
+import { toast } from "react-toastify";
 
 const initialState = {
-  Title: '',
-  Description: '',
+  Title: "",
+  Description: "",
   Price: 0,
-  Image: '',
+  Image: "",
   Quantity: 0,
   sold: 0,
-  color: '',
-  Brand: '',
-  Category: '',
-  subCategory: '',
-  ficheTech: [{ label: '', value: '' }],
-  pdf: '',
-  video: '',
+  color: "",
+  Brand: "",
+  Category: "",
+  subCategory: "",
+  ficheTech: [{ label: "", value: "" }],
+  pdf: "",
+  video: "",
+  colors: [],
+  sizes: [],
+  media: [], // <-- new array for images/videos
 };
 
 const ProductUpdate = () => {
@@ -29,68 +32,101 @@ const ProductUpdate = () => {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (product) {
+    const getTheProduct = () => {
       getProduct(slug).then((res) => {
-        setProduct(res.data);
-        if (res.data.Image) {
-          const imageUrl = `https://api.cic-tn.store${res.data.Image.replace(
-            /\\/g,
-            '/'
-          )}`;
-          setProduct((prevProduct) => ({
-            ...prevProduct,
-            Image: imageUrl,
+        const productData = res.data;
+        const baseUrl = "http://localhost:8000";
+
+        const formatUrl = (path) =>
+          path ? `${baseUrl}${path.replace(/\\/g, "/")}` : "";
+
+        productData.Image = formatUrl(productData.Image);
+        productData.video = formatUrl(productData.video);
+        productData.pdf = formatUrl(productData.pdf);
+
+        if (Array.isArray(productData.media)) {
+          productData.media = productData.media.map((item) => ({
+            ...item,
+            src: formatUrl(item.src),
           }));
-        } else {
-          // Handle the case when there is no image
-          setProduct(null); // or set to a default image
         }
+
+        if (Array.isArray(productData.sizes)) {
+          productData.sizes = productData.sizes.map((s) => ({
+            label: s.label ?? "",
+            price: s.price ?? "",
+            _id: s._id ?? Math.random().toString(36),
+          }));
+        }
+
+        setProduct(productData);
+        console.log(productData, "Product data loaded");
       });
-    }
-  }, [slug, location.state]);
+    };
+  }, [slug]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+
     const formData = new FormData();
 
-    // Append all fields except 'ficheTech', 'pdf', 'video', and 'Image'
+    // Exclude fields that need special handling
+    const excludeKeys = [
+      "ficheTech",
+      "pdf",
+      "media",
+      "video",
+      "Image",
+      "sizes",
+      "colors",
+      "imageFile",
+      "newImageFile",
+    ];
+
+    // Append all basic fields (primitive strings/numbers)
     for (const key in product) {
-      if (
-        key !== 'ficheTech' &&
-        key !== 'pdf' &&
-        key !== 'video' &&
-        key !== 'Image'
-      ) {
+      if (!excludeKeys.includes(key) && product[key] !== undefined) {
         formData.append(key, product[key]);
       }
     }
 
-    formData.append('ficheTech', JSON.stringify(product.ficheTech));
+    // ✅ Safely append complex fields
+    formData.append("ficheTech", JSON.stringify(product.ficheTech || []));
+    formData.append("colors", JSON.stringify(product.colors || []));
+    formData.append("sizes", JSON.stringify(product.sizes || []));
 
-    // Append the image file if it exists and 'Image' field isn't already appended
-    if (product.imageFile && !formData.has('imageFile')) {
-      formData.append('imageFile', product.imageFile);
+    // ✅ Image logic (new image, or reset image to null)
+    if (product.newImageFile) {
+      formData.append("imageFile", product.newImageFile);
+    } else if (product.imageFile === null) {
+      formData.append("imageFile", "null");
     }
 
-    // Append 'pdf' and 'video' if they exist
-    if (product.pdf) formData.append('pdf', product.pdf);
-    if (product.video) formData.append('video', product.video);
+    // ✅ Append optional files
+    if (product.pdf) formData.append("pdf", product.pdf);
+    if (product.video) formData.append("video", product.video);
 
-    // Append the image file to formData
-    if (product.imageFile === null) {
-      formData.append('imageFile', null);
-    } else if (product.newImageFile) {
-      formData.append('imageFile', product.newImageFile);
+    // ✅ Append media files (new uploads or existing ones)
+    if (Array.isArray(product.media)) {
+      product.media.forEach((item) => {
+        if (item.file) {
+          formData.append("mediaFiles", item.file); // new uploads
+        } else if (item.src) {
+          formData.append("existingMedia[]", item.src); // existing media
+        }
+      });
     }
+
     try {
-      // Update the product
       const res = await updateProduct(slug, formData);
-      toast.success(`"${res.data.Title}" is updated`);
+      toast.success(`"${res.data.Title}" has been updated.`);
+      console.log("Update formData:", formData.media);
     } catch (err) {
-      console.log(err);
-      toast.error(err.response.data.err);
+      console.error("Update error:", err);
+      toast.error(err.response?.data?.err || "Erreur lors de la mise à jour");
     }
+
     setLoading(false);
   };
 

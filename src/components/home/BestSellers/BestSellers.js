@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import Heading from '../Products/Heading';
-import Product from '../Products/Product';
+import React, { useEffect, useState } from "react";
+import Heading from "../Products/Heading";
+import Product from "../Products/Product";
 import {
   bestSellerOne,
   bestSellerTwo,
@@ -16,8 +16,8 @@ import {
   M6609N,
   PUNTUM,
   imageNotFound,
-} from '../../../assets/images/index';
-import { getBestSellers } from '../../../functions/product';
+} from "../../../assets/images/index";
+import { getBestSellers } from "../../../functions/product";
 
 const BestSellers = () => {
   const [products, setProducts] = useState([{}, {}, {}, {}]);
@@ -38,22 +38,42 @@ const BestSellers = () => {
     try {
       const res = await getBestSellers(limit);
       const productData = res.data.products;
-      const baseUrl = 'https://api.cic-tn.store';
+      const baseUrl = "http://localhost:8000";
 
-      const formatUrl = (path) => `${baseUrl}${path.replace(/\\/g, '/')}`;
+      const formatUrl = (path) => `${baseUrl}${path.replace(/\\/g, "/")}`;
 
       const formattedProducts = await Promise.all(
         productData.map(async (product) => {
           const formattedProduct = { ...product };
-          const imageUrl = formatUrl(product.Image || '');
-          const videoUrl = formatUrl(product.video || '');
-          const pdfUrl = formatUrl(product.pdf || '');
 
-          // Preload image and update the URL based on its loading status
+          // Format media array
+          if (Array.isArray(product.media)) {
+            formattedProduct.media = product.media.map((item) => ({
+              ...item,
+              src: formatUrl(item.src),
+            }));
+          }
+
+          // Get the first image from media
+          const imageItem = formattedProduct.media?.find(
+            (item) => item.type === "image"
+          );
+          const imageUrl = imageItem ? imageItem.src : null;
+
+          // Preload image
           const { success } = await preloadImage(imageUrl);
           formattedProduct.Image = success ? imageUrl : imageNotFound;
-          formattedProduct.video = product.video ? videoUrl : null;
-          formattedProduct.pdf = product.pdf ? pdfUrl : null;
+
+          // Format video and PDF if present
+          const videoItem = formattedProduct.media?.find(
+            (item) => item.type === "video"
+          );
+          const pdfItem = formattedProduct.media?.find(
+            (item) => item.type === "pdf"
+          );
+
+          formattedProduct.video = videoItem ? videoItem.src : null;
+          formattedProduct.pdf = pdfItem ? pdfItem.src : null;
 
           return formattedProduct;
         })
@@ -61,8 +81,7 @@ const BestSellers = () => {
 
       setProducts(formattedProducts);
     } catch (err) {
-      console.error('Failed to fetch best sellers:', err);
-      // Optionally, you can set an error state to display a message to the user
+      console.error("Failed to fetch best sellers:", err);
     } finally {
       setLoading(false);
     }
@@ -81,7 +100,7 @@ const BestSellers = () => {
             _id={item._id}
             img={item.Image}
             productName={item.Title}
-            price={item.price}
+            price={item.Price}
             color={item.color}
             badge={item.badge}
             des={item.Description}
@@ -90,6 +109,10 @@ const BestSellers = () => {
             video={item.video}
             slug={item.slug}
             loading={loading}
+            media={item.media} // Pass media array
+            sold={item.sold} // Pass sold percentage
+            sizes={item.sizes} // Pass sizes array
+            colors={item.colors} // Pass colors array
           />
         ))}
       </div>

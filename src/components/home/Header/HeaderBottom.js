@@ -1,14 +1,14 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
-import Flex from '../../designLayouts/Flex';
-import { Link, useNavigate } from 'react-router-dom';
-import { useDispatch, useSelector } from 'react-redux';
+import React, { useState, useEffect, useCallback, useRef } from "react";
+import Flex from "../../designLayouts/Flex";
+import { Link, useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import {
   Menu,
   MenuButton,
   MenuItem,
   MenuItems,
   Transition,
-} from '@headlessui/react';
+} from "@headlessui/react";
 import {
   ShoppingBagIcon,
   MagnifyingGlassIcon,
@@ -21,26 +21,26 @@ import {
   DocumentDuplicateIcon,
   ChevronDownIcon,
   HomeIcon,
-} from '@heroicons/react/24/outline';
-import { HeartIcon } from '@heroicons/react/24/solid';
-import { signOut } from 'firebase/auth';
-import { auth } from '../../../service/firebase/firebase';
-import { clearUser, setError } from '../../../redux/orebiSlice';
-import { searchProducts } from '../../../functions/product';
-import { GoTriangleDown } from 'react-icons/go';
+} from "@heroicons/react/24/outline";
+import { HeartIcon } from "@heroicons/react/24/solid";
+import { signOut } from "firebase/auth";
+import { auth } from "../../../service/firebase/firebase";
+import { clearUser, setError } from "../../../redux/orebiSlice";
+import { searchProducts } from "../../../functions/product";
+import { GoTriangleDown } from "react-icons/go";
 
 const transitionStyles = {
-  enter: 'transition ease-out duration-100',
-  enterFrom: 'transform opacity-0 scale-95',
-  enterTo: 'transform opacity-100 scale-100',
-  leave: 'transition ease-in duration-75',
-  leaveFrom: 'transform opacity-100 scale-100',
-  leaveTo: 'transform opacity-0 scale-95',
+  enter: "transition ease-out duration-100",
+  enterFrom: "transform opacity-0 scale-95",
+  enterTo: "transform opacity-100 scale-100",
+  leave: "transition ease-in duration-75",
+  leaveFrom: "transform opacity-100 scale-100",
+  leaveTo: "transform opacity-0 scale-95",
 };
 
 // Define reusable button styles
 const buttonBaseStyles =
-  'flex items-center p-1 md:p-2 h-[32px] md:h-[36px] rounded-l-md shadow-md hover:shadow-xl transform transition duration-300  lg:h-[50px] lg:mt-0';
+  "flex items-center p-1 md:p-2 h-[32px] md:h-[36px] rounded-l-md shadow-md hover:shadow-xl transform transition duration-300  lg:h-[50px] lg:mt-0";
 const userMenuButtonStyles = `
   relative
   bg-white
@@ -68,7 +68,7 @@ const HeaderBottom = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [showSearchBar, setShowSearchBar] = useState(true);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -89,17 +89,17 @@ const HeaderBottom = () => {
 
     // Close dropdown on "Escape" key press
     function handleEscapeKey(event) {
-      if (event.key === 'Escape') {
+      if (event.key === "Escape") {
         setShowSearchBar(false);
       }
     }
 
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleEscapeKey);
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscapeKey);
 
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleEscapeKey);
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscapeKey);
     };
   }, [setShowSearchBar]);
 
@@ -114,8 +114,8 @@ const HeaderBottom = () => {
       const res = await searchProducts(searchQuery);
       const productData = res.data.products;
 
-      const baseUrl = 'https://api.cic-tn.store';
-      const formatUrl = (path) => `${baseUrl}${path.replace(/\\/g, '/')}`;
+      const baseUrl = "https://api.cic-tn.store";
+      const formatUrl = (path) => `${baseUrl}${path.replace(/\\/g, "/")}`;
 
       productData.forEach((product) => {
         if (product.Image) product.Image = formatUrl(product.Image);
@@ -125,7 +125,7 @@ const HeaderBottom = () => {
 
       setProducts(productData);
     } catch (err) {
-      console.error('Error fetching products:', err);
+      console.error("Error fetching products:", err);
       setProducts([]);
     } finally {
       setLoading(false);
@@ -144,15 +144,15 @@ const HeaderBottom = () => {
     try {
       await signOut(auth);
       dispatch(clearUser());
-      navigate('/signin');
+      navigate("/signin");
     } catch (error) {
       dispatch(setError(error.message)); // Dispatch the error to Redux
-      console.error('Error during sign-in:', error);
+      console.error("Error during sign-in:", error);
     }
   };
 
   const handleKeyDown = (event) => {
-    if (event.key === 'Enter') {
+    if (event.key === "Enter") {
       navigate(`/search?query=${query}`);
       setShowSearchBar(false);
     }
@@ -164,7 +164,7 @@ const HeaderBottom = () => {
   };
 
   return (
-    <div className="w-full px-2 bg-[#F5F5F3] z-20 drop-shadow-xl sticky top-0 transition-all duration-300 ease-in-out  hover:shadow-2xl">
+    <div className="w-full px-2 bg-[#F5F5F3] z-20 drop-shadow-2xl sticky top-0 transition-all duration-300 ease-in-out  hover:shadow-4xl">
       <div className="max-w-container mx-auto">
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between w-full  pb-2 lg:pb-0 h-full lg:h-24">
           {/* Mobile & Desktop: Browse all collection button */}
@@ -172,14 +172,14 @@ const HeaderBottom = () => {
             <Link to="/shop">
               <button
                 className="flex items-center  mr-[calc(42px-100%)] md:mr-0  border border-gray-300
- mt-1 md:mt-2 p-2 h-[36px] rounded-md shadow-md hover:shadow-xl transform transition duration-300 bg-white  lg:h-[50px] lg:mt-0"
+ mt-1 md:mt-2 p-2 h-[36px] rounded-md shadow-md hover:shadow-xl hover:text-[#87a736] transform transition duration-300 bg-white  lg:h-[50px] lg:mt-0"
               >
                 <Squares2X2Icon
-                  className="block h-4 w-4 md:h-6 md:w-6 mr-1 text-yellow-500"
+                  className="block h-4 w-4 md:h-6 md:w-6 mr-1 text-[#2c2d84]"
                   aria-hidden="true"
                 />
                 <span className="font-bold whitespace-nowrap p-0.5 text-xs md:text-base">
-                  Nos produits{' '}
+                  Nos produits{" "}
                 </span>
               </button>
             </Link>
@@ -215,6 +215,14 @@ const HeaderBottom = () => {
                         </Link>
                       </MenuItem>
                       <MenuItem>
+                        <Link
+                          to="/admin/orders"
+                          className="block px-4 py-2 text-sm text-gray-700"
+                        >
+                          mes commandes{" "}
+                        </Link>
+                      </MenuItem>
+                      <MenuItem>
                         <button
                           onClick={handleSignOut}
                           className="block px-4 py-2 text-sm text-gray-700 w-full text-left"
@@ -228,11 +236,11 @@ const HeaderBottom = () => {
               ) : (
                 <Link to="/signin">
                   <button
-                    className="flex items-center p-1  border border-gray-300
-   md:mt-2 h-[36px] rounded-md shadow-md hover:shadow-xl transform transition duration-300 bg-white  lg:h-[50px] "
+                    className="flex items-center p-1 border border-gray-300
+  md:mt-2 h-[36px] rounded-md shadow-md hover:shadow-xl hover:text-[#87a736] transition duration-300 bg-white lg:h-[50px]"
                   >
                     <UserIcon
-                      className="block h-4 w-4 md:h-6 md:w-6 mr-1 text-yellow-500"
+                      className="block h-4 w-4 md:h-6 md:w-6 mr-1 transition duration-300"
                       aria-hidden="true"
                     />
                     <span className="font-bold whitespace-nowrap p-0 md:p-0.5 text-xs md:text-base">
@@ -248,7 +256,7 @@ const HeaderBottom = () => {
           <div className="relative mt-1 md:mt-0 w-full lg:w-[600px] h-[32px] md:h-[36px] lg:h-[50px] text-base text-primeColor border-t border-r border-b border-gray-300 bg-white flex items-center rounded-xl drop-shadow-xl gap-1">
             <Menu as="div" className="relative">
               <MenuButton
-                className={`${buttonBaseStyles} bg-yellow-500 text-white `}
+                className={`${buttonBaseStyles} bg-[#2c2d84] text-white `}
               >
                 <ViewColumnsIcon
                   className="block h-4 w-4 md:h-6 md:w-6 mr-1"
@@ -262,18 +270,18 @@ const HeaderBottom = () => {
               </MenuButton>
               <Transition {...transitionStyles}>
                 <MenuItems className="absolute left-0 z-10 mt-2 w-48  origin-top-left rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-                  {['Imprimante', 'Consommable', 'Photocopieur'].map(
+                  {["Imprimante", "Consommable", "Photocopieur"].map(
                     (category, index) => (
                       <MenuItem key={index}>
                         <Link to={`category/${category}`}>
                           <button className="group flex w-full items-center gap-2 rounded-lg py-1.5 px-3 hover:bg-gray-100">
-                            {category === 'Imprimante' && (
+                            {category === "Imprimante" && (
                               <PrinterIcon className="block h-6 w-6" />
                             )}
-                            {category === 'Consommable' && (
+                            {category === "Consommable" && (
                               <BeakerIcon className="block h-6 w-6" />
                             )}
-                            {category === 'Photocopieur' && (
+                            {category === "Photocopieur" && (
                               <DocumentDuplicateIcon className="block h-6 w-6" />
                             )}
                             {category}
@@ -297,7 +305,7 @@ const HeaderBottom = () => {
                 className="border-l border-gray-400 bg-white rounded-lg focus:outline-none z-10 w-full h-[30px] md:h-[36px] text-xs md:text-base placeholder:text-sm md:placeholder:text-base"
                 placeholder="Recherche un produit"
                 type="search"
-                style={{ borderLeft: 'none' }}
+                style={{ borderLeft: "none" }}
                 onChange={handleQueryChange}
                 value={query}
                 onKeyDown={handleKeyDown} // Add this line to handle Enter key
@@ -341,7 +349,7 @@ const HeaderBottom = () => {
                           <div
                             onClick={() => {
                               navigate(`/product/${item.slug}`);
-                              setQuery('');
+                              setQuery("");
                             }}
                             key={item._id}
                             className="max-w-[600px] h-28 bg-gray-100 mb-3 flex items-center gap-3"
@@ -381,7 +389,7 @@ const HeaderBottom = () => {
               onClick={() => {
                 navigate(`/search?query=${query}`);
               }}
-              className={`bg-yellow-500 shadow-md hover:shadow-xl text-white flex items-center justify-center px-2 md:px-4 lg:px-6 h-[32px] md:h-[36px] lg:h-[50px] rounded-r-md`}
+              className={`bg-[#2c2d84] shadow-md hover:shadow-xl text-white flex items-center justify-center px-2 md:px-4 lg:px-6 h-[32px] md:h-[36px] lg:h-[50px] rounded-r-md`}
             >
               <MagnifyingGlassIcon
                 className="block h-4 w-4 md:h-6 md:w-6 "
@@ -443,6 +451,14 @@ const HeaderBottom = () => {
                       </Link>
                     </MenuItem>
                     <MenuItem>
+                      <Link
+                        to="/admin/orders"
+                        className="block px-4 py-2 text-sm text-gray-700"
+                      >
+                        mes commandes{" "}
+                      </Link>
+                    </MenuItem>
+                    <MenuItem>
                       <button
                         onClick={handleSignOut}
                         className="block px-4 py-2 text-sm text-gray-700 w-full text-left"
@@ -458,7 +474,7 @@ const HeaderBottom = () => {
                 to="/signin"
                 className="flex  bg-white text-black p-1 rounded-lg hover:shadow-xl transform transition duration-300"
               >
-                <UserIcon className="block h-6 w-6  text-yellow-500" />{' '}
+                <UserIcon className="block h-6 w-6  text-[#2c2d84]" />{" "}
                 <span className="font-bold md:p-0.5 text-sm md:text-base">
                   Connexion
                 </span>
